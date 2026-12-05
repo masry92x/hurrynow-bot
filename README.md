@@ -27,14 +27,12 @@ A Telegram bot that finds discounted offers in online stores across Arab countri
 
 Any other text is treated as a product search.
 
-## Deployment
+## Setup
 
-The bot is one Edge Function, `index.ts` (place it at `supabase/functions/deal-bot/index.ts` in a Supabase project), with Supabase Postgres for state. The code uses these tables (create them in your own project): `bot_users`, `bot_country`, `watches`, `feed_seen`, `daily_post`, `daily_seen`, `campaigns_seen`, `campaign_optout`, `deals_snapshot`, `store_cache`, `store_logo`.
-
-1. Create a Supabase project and the tables above.
+1. Create a Supabase project and run `schema.sql` in the SQL editor. It creates the 11 tables the bot uses (`bot_users`, `bot_country`, `watches`, `feed_seen`, `daily_post`, `daily_seen`, `campaigns_seen`, `campaign_optout`, `deals_snapshot`, `store_cache`, `store_logo`), their keys and indexes, and turns on row level security. The function uses the service role key, so no policies are needed.
 2. Create a bot with @BotFather and copy the token.
-3. Set the secrets listed in `.env.example`: `supabase secrets set TELEGRAM_TOKEN_3=... OWNER_ID=... DEAL_INGEST_KEY=... DEAL_WARM_KEY=...`
-4. Deploy: `supabase functions deploy deal-bot --no-verify-jwt`
+3. Set the variables listed in `.env.example` as function secrets: `supabase secrets set TELEGRAM_TOKEN_3=... OWNER_ID=... DEAL_INGEST_KEY=... DEAL_WARM_KEY=...` (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase inside Edge Functions). `OWNER_ID` is your own Telegram numeric user id.
+4. Put `index.ts` at `supabase/functions/deal-bot/index.ts` and deploy: `supabase functions deploy deal-bot --no-verify-jwt`
 5. Point Telegram at the function: `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<project-ref>.supabase.co/functions/v1/deal-bot`
 6. Schedule a call with the `x-warm` header (value of `DEAL_WARM_KEY`) every hour to refresh store data and post offers.
 
@@ -42,7 +40,7 @@ The bot is one Edge Function, `index.ts` (place it at `supabase/functions/deal-b
 
 ```bash
 cp .env.example .env   # fill in your own values
-supabase start
+supabase start         # then run schema.sql against the local database
 supabase functions serve deal-bot --env-file .env --no-verify-jwt
 ```
 
